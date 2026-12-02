@@ -6,6 +6,10 @@ date: "2026-12-01"
 
 ```{r setup, include=FALSE}
 library(tidyverse)
+library(modelr)
+library(p8105.datasets)
+
+
 
 knitr::opts_chunk$set(
   fig.width = 6,
@@ -29,9 +33,6 @@ scale_fill_discrete = scale_fill_viridis_d
 ## importing data sets
 
 ```{r message = FALSE}
-library(tidyverse)
-library(p8105.datasets)
-
 data("weather_df")
 
 # only use Central Park data
@@ -134,8 +135,83 @@ boot_straps |>
 
 ```
 
+# Problem 3
 
 
+## Loading and cleaning data set
+
+```{r}
+
+birthweight = read_csv("birthweight.csv",
+                       na= c("", "NA", ".")) |> 
+  janitor::clean_names() |> 
+  mutate(
+    babysex = factor(recode_values(babysex, 1 ~ "male", 2 ~ "female"),
+                     levels = c("male", "female")),
+    frace = factor(recode_values(frace, 1 ~ "White", 2 ~ "Black", 3 ~ "Asian", 4 ~ "Puerto Rican", 
+                  8 ~ "Other", 9 ~ "Unknown"),
+                  levels = c("White", "Black", "Asian", "Puerto Rican", "Other", "Unknown")),
+    mrace = factor(recode_values(mrace, 1 ~ "White", 2 ~ "Black", 3 ~ "Asian", 4 ~ "Puerto Rican", 
+                  8 ~ "Other"),
+                  levels = c("White", "Black", "Asian", "Puerto Rican", "Other")),
+    malform = factor(recode_values(malform, 0 ~ "absent", 1 ~ "present"),
+                     levels = c("absent", "present")))
+
+# checking for missing data
+
+birthweight |> 
+  summarize(across(everything(), \(x) sum(is.na(x))))
+
+# There is no missing data!
+```
+
+## Regression model
+
+```{r}
+```
+
+
+I am interested in how maternal health history and behaviors predict birthweight.
+Pregnancy behaviors and the health of the mother are a well researched indicator 
+of infant health, and I would like to see if these factors predict birthweight in 
+this population. 
+
+Potential predictors of interest are: menarche, mheight, momage, mrace, parity,
+pnumlbw, pnumgsa, ppbmi, ppwt, smoken, wtgain
+
+After looking at the summary statistics of each variable using summary(birthweight),
+it appears everyone in the data set has a value of 0 for pnumlbw abd pnumsga, and
+almost everyone has a value of 0 for parity, so I will not use those as predictors in my model
+becuase there is none/almost no variation. I will also remove ppwt and only use ppbmi 
+to assess the association between the weight of the mother and infant birthweight.
+
+So I will use these predictors: menarche, mheight, momage, mrace, ppbmi, smoken, wtgain
+The final model regresses birthweight on menarche, mheight, momage, mrace, ppbmi, 
+smoken, and wtgain.
+
+```{r}
+
+maternal_model = lm(bwt ~ menarche + mheight + momage + mrace + ppbmi + smoken + wtgain, data = birthweight)
+
+maternal_model |> 
+  broom::tidy() |> 
+  knitr::kable(digits = 3)
+
+# Plot
+
+birthweight |> 
+  add_predictions(maternal_model) |> 
+  add_residuals(maternal_model) |> 
+  ggplot(aes(x = pred, y = resid)) +
+  geom_point(alpha = .3) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(
+    title = "Residuals vs. fitted values: maternal model",
+    x = "Fited values (predicted birthweight in grams",
+    y = "Residuals (grams)"
+  )
+
+```
 
 
 
