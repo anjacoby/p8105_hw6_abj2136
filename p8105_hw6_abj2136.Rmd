@@ -1,5 +1,5 @@
 ---
-title: "p8105_hw6_abj22136"
+title: "p8105_hw6_abj2136"
 output: github_document
 date: "2026-12-01"
 ---
@@ -119,7 +119,10 @@ The distribution of the bootstrapped R-squared values is bell shaped and slightl
 left skewed. Most estimates fall between 0.89 and 0.93, and there is a narrow spread 
 in the distribution, which suggests this estimate is stable. The bootstrapped values 
 for the beta ratio are concentrated in a narrow peak near `r round(median(boot_straps |> pull(beta_ratio)), 1)`,
-but there is a wide spread of the data and very long tails (both negative and positive)
+but there is a wide spread of the data and very long tails (both negative and positive).
+
+I chose to include the beta ratio figure as it is (without zooming in) in order
+to maintain the disitribution with all 5000 samples.
 
 ## 95% Confidence Intervals
 
@@ -141,7 +144,7 @@ boot_straps |>
 
 ## Loading and cleaning data set
 
-```{r}
+```{r message = FALSE}
 
 birthweight = read_csv("birthweight.csv",
                        na= c("", "NA", ".")) |> 
@@ -163,8 +166,10 @@ birthweight = read_csv("birthweight.csv",
 birthweight |> 
   summarize(across(everything(), \(x) sum(is.na(x))))
 
-# There is no missing data!
 ```
+
+There is no missing data!
+
 
 ## Regression model
 
@@ -182,9 +187,8 @@ almost everyone has a value of 0 for parity, so I will not use those as predicto
 becuase there is none/almost no variation. I will also remove ppwt and only use ppbmi 
 to assess the association between the weight of the mother and infant birthweight.
 
-So I will use these predictors: menarche, mheight, momage, mrace, ppbmi, smoken, wtgain
-The final model regresses birthweight on menarche, mheight, momage, mrace, ppbmi, 
-smoken, and wtgain.
+So I will use these predictors in my final model: menarche, mheight, momage, mrace, ppbmi, smoken, wtgain
+
 
 ```{r}
 
@@ -204,7 +208,7 @@ birthweight |>
   geom_hline(yintercept = 0, linetype = "dashed") +
   labs(
     title = "Residuals vs. fitted values: maternal model",
-    x = "Fited values (predicted birthweight in grams",
+    x = "Fitted values (predicted birthweight in grams)",
     y = "Residuals (grams)"
   )
 
@@ -259,13 +263,15 @@ cv_df |>
   labs(
     title = "Cross-validated Prediction Error By Model",
     x = "Model",
-    y = "RMSE (grams"
+    y = "RMSE (grams)"
   )
 
 ```
 
-
-
+The interaction model has the lowest cross-validated prediction error, followed by the main
+effects model, while the maternal health/behavior model I ran has the highest cross-validated 
+prediction error. While the maternal model I ran may be helpful to determine relationships
+between maternal factors and birth weight, it is the least helpful at predicting birth weight.
 
 
 
